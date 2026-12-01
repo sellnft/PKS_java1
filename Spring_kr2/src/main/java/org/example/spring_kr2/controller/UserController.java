@@ -4,16 +4,17 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.spring_kr2.dto.*;
 import org.example.spring_kr2.service.UserService;
+import org.example.spring_kr2.security.RefreshTokenService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
+    private final RefreshTokenService refreshTokenService;
 
     @PostMapping("/register")
     public ResponseEntity<UserResponseRegisterDto> registerUser(@Valid @RequestBody UserRequestRegisterDto request) {
@@ -49,7 +50,14 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/block")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> blockUser(@PathVariable("id") Integer id) {
         userService.blockUser(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/login/refresh")
+    public ResponseEntity<TokenValidDto> refresh(@RequestBody RefreshRequestDto req) {
+        return ResponseEntity.ok(refreshTokenService.rotate(req.refresh()));
     }
 }

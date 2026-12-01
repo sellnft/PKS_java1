@@ -1,3 +1,4 @@
 package javafxfrontend.dto;
 
-public record UserResponseLoginDto(String token) {}
+public record UserResponseLoginDto(String access,
+        String refresh) {}

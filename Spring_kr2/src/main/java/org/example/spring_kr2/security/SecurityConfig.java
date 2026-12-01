@@ -47,8 +47,10 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/users/register",
                                 "/api/users/register/validate-existance",
-                                "/api/users/login"
-                        ).permitAll()
+                                "/api/users/login",
+                                "/api/users/login/refresh"
+
+                                ).permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/announcements/setDoneStatus/**").hasAnyRole("ADMIN", "EMPLOYEE")
                         .requestMatchers(HttpMethod.PATCH, "/api/announcements/*/status").hasAnyRole("ADMIN", "EMPLOYEE")
                         .requestMatchers(HttpMethod.PATCH, "/api/announcements/*/setEmployee").hasAnyRole("ADMIN", "EMPLOYEE")

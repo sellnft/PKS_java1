@@ -1,15 +1,12 @@
 package org.example.spring_kr2.service;
 
 import lombok.RequiredArgsConstructor;
-import org.example.spring_kr2.dto.AllUsersListDto;
-import org.example.spring_kr2.dto.UserPasswordRemainDto;
-import org.example.spring_kr2.dto.UserResponseForList;
-import org.example.spring_kr2.dto.UserResponseLoginDto;
+import org.example.spring_kr2.dto.*;
 import org.example.spring_kr2.security.JwtService;
+import org.example.spring_kr2.security.RefreshTokenService;
 import org.springframework.security.core.userdetails.User;
 import org.example.spring_kr2.exception.UserNotFoundException;
 import org.example.spring_kr2.model.UserRole;
-import org.example.spring_kr2.dto.UserResponseRegisterDto;
 import org.example.spring_kr2.exception.UserAlreadyExistsException;
 import org.example.spring_kr2.model.UserEntity;
 import org.example.spring_kr2.repository.UserRepository;
@@ -38,6 +35,7 @@ public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public void validateBeforeAdd(String login, String email){
         if (userRepository.existsByLogin(login)){
@@ -57,7 +55,7 @@ public class UserService implements UserDetailsService {
                 .roles(userEntity.getRole().name())
                 .build();
     }
-    public UserResponseLoginDto loginUser(String login, String password){
+    public UserResponseLoginDto loginUser(String login, String password) {
         UserEntity user = userRepository.findByLogin(login)
                 .orElseThrow(() -> new UserNotFoundException("Неверный логин или пароль"));
 
@@ -65,9 +63,9 @@ public class UserService implements UserDetailsService {
             throw new UserNotFoundException("Неверный логин или пароль");
         }
 
-        String token = jwtService.generateToken(user.getLogin());
+        TokenValidDto tokens = refreshTokenService.login(user);
 
-        return new UserResponseLoginDto(token);
+        return new UserResponseLoginDto(tokens.access(), tokens.refresh());
     }
     @Transactional
     public UserResponseRegisterDto registerNewUser(String login, String password, String fio, String email) {
@@ -118,6 +116,8 @@ public class UserService implements UserDetailsService {
 
         UserEntity userEntity = user.get();
         userEntity.setIsActive(false);
-        //TODO: ДОПИСАТЬ ОТЖАТИЕ ТОКЕНОВ!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        userRepository.save(userEntity);
+
+        refreshTokenService.revokeAllForUser(id);
     }
 }

@@ -20,10 +20,10 @@ public class FXApplication extends Application {
         FxmlKit.setLogLevel(java.util.logging.Level.FINE);
         FxmlKit.enableDevelopmentMode();
 
-        String token = SecureTokenStorage.getToken();
+        String refreshToken = SecureTokenStorage.getRefreshToken();
         FXMLLoader fxmlLoader;
 
-        if (token != null && !token.isEmpty()) {
+        if (refreshToken != null && !refreshToken.isEmpty()) {
             fxmlLoader = new FXMLLoader(FXApplication.class.getResource("MainWindow-view.fxml"));
         } else {
             fxmlLoader = new FXMLLoader(FXApplication.class.getResource("Login-view.fxml"));

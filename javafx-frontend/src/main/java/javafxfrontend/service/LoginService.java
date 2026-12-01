@@ -35,7 +35,7 @@ public class LoginService {
         }
 
         if (code == 401 || code == 403) {
-            SecureTokenStorage.clearToken();
+            SecureTokenStorage.clearTokens();
             return "Доступ запрещен.";
         }
 
@@ -47,7 +47,11 @@ public class LoginService {
             @Override
             public void onResponse(Call<UserResponseLoginDto> call, Response<UserResponseLoginDto> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    SecureTokenStorage.saveToken(response.body().token());
+                    // В record-ах методы доступа называются просто access() и refresh()
+                    SecureTokenStorage.saveTokens(
+                            response.body().access(),
+                            response.body().refresh()
+                    );
                     callback.OnSuccess();
                 } else {
                     callback.OnError(parseError(response));
@@ -56,7 +60,7 @@ public class LoginService {
 
             @Override
             public void onFailure(Call<UserResponseLoginDto> call, Throwable t) {
-                callback.OnError("Сервер недоступен: " + t.getMessage());
+                callback.OnError("Ошибка сети: " + t.getMessage());
             }
         });
     }

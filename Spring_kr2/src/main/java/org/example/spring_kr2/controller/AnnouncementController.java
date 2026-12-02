@@ -7,6 +7,7 @@ import org.example.spring_kr2.exception.UserNotFoundException;
 import org.example.spring_kr2.model.AnnouncementStatus;
 import org.example.spring_kr2.model.UserEntity;
 import org.example.spring_kr2.repository.UserRepository;
+import org.example.spring_kr2.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

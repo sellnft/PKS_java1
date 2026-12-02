@@ -4,5 +4,9 @@ import java.time.OffsetDateTime;
 
 public record UserPasswordRemainDto(
         String login,
-        OffsetDateTime timeRemain
+        OffsetDateTime lastUpdateDate,
+        long daysPassed,
+        long daysRemaining,
+        boolean shouldWarn,
+        boolean isExpired
 ) {}

@@ -8,6 +8,7 @@ import org.example.spring_kr2.security.RefreshTokenService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/users")
@@ -42,12 +43,11 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{id}/checkPasswordRemain")
-    public ResponseEntity<UserPasswordRemainDto> checkPasswordRemain(@PathVariable("id") Integer id) {
-        UserPasswordRemainDto dto = userService.checkPasswordRemain(id);
-
-        return ResponseEntity.ok(dto);
+    @GetMapping("/me/checkPasswordRemain")
+    public ResponseEntity<UserPasswordRemainDto> checkPasswordRemain(Authentication auth) {
+        return ResponseEntity.ok(userService.checkPasswordRemain(auth.getName()));
     }
+
 
     @PatchMapping("/{id}/block")
     @PreAuthorize("hasRole('ADMIN')")
@@ -59,5 +59,19 @@ public class UserController {
     @PostMapping("/login/refresh")
     public ResponseEntity<TokenValidDto> refresh(@RequestBody RefreshRequestDto req) {
         return ResponseEntity.ok(refreshTokenService.rotate(req.refresh()));
+    }
+
+    @PatchMapping("/{id}/unblock")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> unblockUser(@PathVariable("id") Integer id) {
+        userService.unblockUser(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @PatchMapping("/changePassword")
+    public ResponseEntity<Void> changeUserPassword(@RequestBody @Valid ChangePasswordRequestDto dto, Authentication auth) {
+        String login = auth.getName();
+        userService.changePassword(login, dto);
+        return ResponseEntity.ok().build();
     }
 }

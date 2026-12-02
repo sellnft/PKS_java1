@@ -21,6 +21,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputDialog;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafxfrontend.apis.SecureTokenStorage;
 import javafxfrontend.dto.AnnouncementCancelledStatusDto;
 import javafxfrontend.dto.AnnouncementDoneStatusDto;
 import javafxfrontend.dto.AnnouncementResponseDto;
@@ -303,6 +304,7 @@ public class MainController implements Initializable {
 
     @FXML
     public void handleLogout() {
+        SecureTokenStorage.clearTokens();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/javafxfrontend/Login-view.fxml"));
             Parent root = loader.load();

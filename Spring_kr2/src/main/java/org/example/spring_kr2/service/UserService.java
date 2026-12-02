@@ -1,5 +1,6 @@
 package org.example.spring_kr2.service;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.spring_kr2.dto.*;
 import org.example.spring_kr2.security.JwtService;
@@ -79,7 +80,7 @@ public class UserService implements UserDetailsService {
         newUser.setEmail(email.trim().toLowerCase());
         newUser.setRole(UserRole.USER);
         newUser.setIsActive(true);
-        newUser.setPasswordUpdateDate(OffsetDateTime.now(ZoneOffset.ofHours(3)));
+        newUser.setPasswordUpdateDate(OffsetDateTime.now(ZoneId.of("Europe/Moscow")));
 
         UserEntity savedUser = userRepository.save(newUser);
         return UserResponseRegisterDto.from(savedUser);
@@ -96,15 +97,26 @@ public class UserService implements UserDetailsService {
         return new AllUsersListDto(result);
     }
 
-    public UserPasswordRemainDto checkPasswordRemain(Integer id) {
-        Optional<UserEntity> user = userRepository.findById(id);
+    public UserPasswordRemainDto checkPasswordRemain(String login) {
+        UserEntity user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new UserNotFoundException("Пользователь не найден"));
 
-        if (user.isEmpty()) {
-            throw new UserNotFoundException("Пользователь не найден");
-        }
+        OffsetDateTime now = OffsetDateTime.now(ZoneId.of("Europe/Moscow"));
+        OffsetDateTime lastUpdate = user.getPasswordUpdateDate();
 
-        OffsetDateTime timeRemain = user.get().getPasswordUpdateDate();
-        return new UserPasswordRemainDto(user.get().getLogin(), user.get().getPasswordUpdateDate());
+        long daysPassed = (lastUpdate != null) ? ChronoUnit.DAYS.between(lastUpdate, now) : 0;
+        long daysRemaining = Math.max(0, 30 - daysPassed);
+        boolean shouldWarn = daysPassed >= 14;
+        boolean isExpired = daysPassed >= 30;
+
+        return new UserPasswordRemainDto(
+                user.getLogin(),
+                lastUpdate,
+                daysPassed,
+                daysRemaining,
+                shouldWarn,
+                isExpired
+        );
     }
 
     public void blockUser(Integer id) {
@@ -119,5 +131,30 @@ public class UserService implements UserDetailsService {
         userRepository.save(userEntity);
 
         refreshTokenService.revokeAllForUser(id);
+    }
+
+    public void unblockUser(Integer id) {
+        Optional<UserEntity> user = userRepository.findById(id);
+
+        if(user.isEmpty()) {
+            throw new UserNotFoundException("Пользователь не найден");
+        }
+
+        UserEntity userEntity = user.get();
+        userEntity.setIsActive(true);
+        userRepository.save(userEntity);
+    }
+
+    public void changePassword(String login, ChangePasswordRequestDto dto) {
+        UserEntity user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new UserNotFoundException("Пользователь не найден"));
+
+        if (!passwordEncoder.matches(dto.getOldPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Неверный текущий пароль");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(dto.getNewPassword()));
+        user.setPasswordUpdateDate(OffsetDateTime.now(ZoneId.of("Europe/Moscow")));
+        userRepository.save(user);
     }
 }

@@ -48,12 +48,19 @@ public class SecurityConfig {
                                 "/api/users/register",
                                 "/api/users/register/validate-existance",
                                 "/api/users/login",
-                                "/api/users/login/refresh"
+                                "/api/users/login/refresh",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**",
+                                "/actuator/health"
 
                                 ).permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/announcements/setDoneStatus/**").hasAnyRole("ADMIN", "EMPLOYEE")
                         .requestMatchers(HttpMethod.PATCH, "/api/announcements/*/status").hasAnyRole("ADMIN", "EMPLOYEE")
                         .requestMatchers(HttpMethod.PATCH, "/api/announcements/*/setEmployee").hasAnyRole("ADMIN", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.PATCH, "/api/users/*/block").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/users/*/unblock").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/users/all").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

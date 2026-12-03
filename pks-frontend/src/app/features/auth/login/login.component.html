@@ -1,0 +1,58 @@
+<div class="auth-container">
+  <mat-card class="auth-card">
+    <mat-card-header>
+      <mat-card-title>Авторизация</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <!-- Поле Логин -->
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Логин</mat-label>
+          <input matInput formControlName="login"
+                 (focus)="onFocus('login')"
+                 (blur)="onBlur()">
+
+          <!-- Кастомный плейсхолдер: виден только если поле пустое И в фокусе -->
+          @if (!loginForm.get('login')?.value && focusedField === 'login') {
+            <span class="custom-placeholder">Введите логин</span>
+          }
+
+          <mat-error *ngIf="loginForm.get('login')?.hasError('required')">Логин обязателен</mat-error>
+          <mat-error *ngIf="loginForm.get('login')?.hasError('minlength')">Минимум 3 символа</mat-error>
+        </mat-form-field>
+
+        <!-- Поле Пароль -->
+        <mat-form-field appearance="fill" class="full-width">
+          <mat-label>Пароль</mat-label>
+          <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password"
+                 (focus)="onFocus('password')"
+                 (blur)="onBlur()">
+
+          <!-- Кастомный плейсхолдер для пароля -->
+          @if (!loginForm.get('password')?.value && focusedField === 'password') {
+            <span class="custom-placeholder">Введите пароль</span>
+          }
+
+          <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">Пароль обязателен</mat-error>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('minlength')">Введите пароль</mat-error>
+        </mat-form-field>
+
+        <button mat-raised-button class="btn-primary full-width" type="submit">
+          Войти
+        </button>
+      </form>
+
+      @if (errorMessage) {
+        <div class="error-box">{{ errorMessage }}</div>
+      }
+    </mat-card-content>
+
+    <mat-card-actions>
+      <a mat-button class="link-button" routerLink="/register">Нет аккаунта? Зарегистрироваться</a>
+    </mat-card-actions>
+  </mat-card>
+</div>

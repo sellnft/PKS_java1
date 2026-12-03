@@ -1,0 +1,61 @@
+<div class="form-container">
+  <h2>Создание новой заявки</h2>
+  <p class="subtitle">Опишите вашу проблему или запрос, и мы обязательно поможем</p>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+    <!-- Категория -->
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Категория</mat-label>
+      <mat-select formControlName="category">
+        @for (cat of categories; track cat) {
+          <mat-option [value]="cat">{{ cat }}</mat-option>
+        }
+      </mat-select>
+      @if (form.get('category')?.hasError('required') && form.get('category')?.touched) {
+        <mat-error>Выберите категорию</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Заголовок -->
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Тема заявки</mat-label>
+      <input matInput formControlName="title" placeholder="Кратко опишите суть" maxlength="100">
+      @if (form.get('title')?.hasError('required') && form.get('title')?.touched) {
+        <mat-error>Введите заголовок</mat-error>
+      }
+      @if (form.get('title')?.hasError('minlength')) {
+        <mat-error>Минимум 5 символов</mat-error>
+      }
+      <mat-hint align="end">{{ form.get('title')?.value?.length || 0 }} / 100</mat-hint>
+    </mat-form-field>
+
+    <!-- Описание -->
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Подробное описание</mat-label>
+      <textarea matInput formControlName="description" rows="6"
+                placeholder="Опишите проблему подробно: что произошло, какие шаги предпринимали"></textarea>
+      @if (form.get('description')?.hasError('required') && form.get('description')?.touched) {
+        <mat-error>Введите описание</mat-error>
+      }
+      @if (form.get('description')?.hasError('minlength')) {
+        <mat-error>Минимум 10 символов</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Кнопки -->
+    <div class="actions">
+      <button mat-stroked-button class="btn-secondary" type="button" (click)="onCancel()" [disabled]="isLoading">
+        Отмена
+      </button>
+      <button mat-raised-button class="btn-primary" type="submit" [disabled]="isLoading || form.invalid">
+        @if (isLoading) {
+          <span>Создание...</span>
+        } @else {
+          <span>Создать заявку</span>
+        }
+      </button>
+    </div>
+
+  </form>
+</div>

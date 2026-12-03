@@ -1,0 +1,100 @@
+<div class="auth-container">
+  <mat-card class="auth-card">
+    <mat-card-header>
+      <mat-card-title>Регистрация</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Шаг 1 -->
+      @if (currentStep === 0) {
+        <form [formGroup]="stepOneForm" (ngSubmit)="onNextStepOne()">
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Логин</mat-label>
+            <input matInput formControlName="login" (focus)="onFocus('login')" (blur)="onBlur()">
+            @if (!stepOneForm.get('login')?.value && focusedField === 'login') {
+              <span class="custom-placeholder">example_glebka_67</span>
+            }
+            <mat-error *ngIf="stepOneForm.get('login')?.hasError('required')">Логин обязателен</mat-error>
+            <mat-error *ngIf="stepOneForm.get('login')?.hasError('minlength')">Минимум 3 символа</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" (focus)="onFocus('email')" (blur)="onBlur()">
+            @if (!stepOneForm.get('email')?.value && focusedField === 'email') {
+              <span class="custom-placeholder">example@mail.com</span>
+            }
+            <mat-error *ngIf="stepOneForm.get('email')?.hasError('required')">Email обязателен</mat-error>
+            <mat-error *ngIf="stepOneForm.get('email')?.hasError('email')">Некорректный email</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Пароль</mat-label>
+            <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password"
+                   (focus)="onFocus('password')" (blur)="onBlur()">
+            @if (!stepOneForm.get('password')?.value && focusedField === 'password') {
+              <span class="custom-placeholder">cool_password_ex</span>
+            }
+            <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
+              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="stepOneForm.get('password')?.hasError('required')">Пароль обязателен</mat-error>
+            <mat-error *ngIf="stepOneForm.get('password')?.hasError('minlength')">Минимум 6 символов</mat-error>
+          </mat-form-field>
+
+          <button mat-raised-button class="btn-primary full-width" type="submit" [disabled]="isLoading">
+            {{ isLoading ? 'Проверка...' : 'Далее' }}
+          </button>
+        </form>
+      }
+
+      <!-- Шаг 2 -->
+      @if (currentStep === 1) {
+        <form [formGroup]="stepTwoForm" (ngSubmit)="onSubmit()">
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Фамилия</mat-label>
+            <input matInput formControlName="lastName" (focus)="onFocus('lastName')" (blur)="onBlur()">
+            @if (!stepTwoForm.get('lastName')?.value && focusedField === 'lastName') {
+              <span class="custom-placeholder">Иванов</span>
+            }
+            <mat-error *ngIf="stepTwoForm.get('lastName')?.hasError('required')">Фамилия обязательна</mat-error>
+            <mat-error *ngIf="stepTwoForm.get('lastName')?.hasError('minlength')">Минимум 2 символа</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Имя</mat-label>
+            <input matInput formControlName="firstName" (focus)="onFocus('firstName')" (blur)="onBlur()">
+            @if (!stepTwoForm.get('firstName')?.value && focusedField === 'firstName') {
+              <span class="custom-placeholder">Иван</span>
+            }
+            <mat-error *ngIf="stepTwoForm.get('firstName')?.hasError('required')">Имя обязательно</mat-error>
+            <mat-error *ngIf="stepTwoForm.get('firstName')?.hasError('minlength')">Минимум 2 символа</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Отчество</mat-label>
+            <input matInput formControlName="middleName" (focus)="onFocus('middleName')" (blur)="onBlur()">
+            @if (!stepTwoForm.get('middleName')?.value && focusedField === 'middleName') {
+              <span class="custom-placeholder">Иванович (не обязательно)</span>
+            }
+          </mat-form-field>
+
+          <div class="button-group">
+            <button mat-stroked-button class="btn-secondary" type="button" (click)="onBack()">Назад</button>
+            <button mat-raised-button class="btn-primary flex-grow" type="submit" [disabled]="isLoading">
+              {{ isLoading ? 'Регистрация...' : 'Зарегистрироваться' }}
+            </button>
+          </div>
+        </form>
+      }
+
+      @if (errorMessage) {
+        <div class="error-box">{{ errorMessage }}</div>
+      }
+    </mat-card-content>
+
+    <mat-card-actions>
+      <a mat-button class="link-button" routerLink="/login">Уже есть аккаунт? Войти</a>
+    </mat-card-actions>
+  </mat-card>
+</div>

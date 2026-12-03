@@ -1,0 +1,363 @@
+@use '@angular/material' as mat;
+@import '@angular/cdk/overlay-prebuilt.css';
+/* === БАЗА И ФИКСАЦИЯ ЭКРАНА === */
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 100% !important;
+  width: 100% !important;
+  font-family: 'Inter', Roboto, sans-serif;
+  background-color: #1e0a33;
+  color: #e0e0e0;
+}
+/* === ЖЁСТКО ОТКЛЮЧАЕМ JS-АНИМАЦИИ MATERIAL === */
+.mat-form-field-animations-enabled {
+  .mdc-floating-label,
+  .mdc-notched-outline,
+  .mdc-line-ripple,
+  .mat-mdc-form-field-focus-overlay {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* === FILL-ПОЛЯ С ОБВОДКОЙ И НАШЕЙ АНИМАЦИЕЙ === */
+
+.mat-mdc-form-field.mat-form-field-appearance-fill {
+  .mdc-text-field {
+    border: 2px solid #3a3a5c !important;
+    border-radius: 12px !important;
+    background-color: transparent !important;
+    overflow: visible;
+    transition: border-color 0.2s ease;
+    position: relative;
+  }
+
+  &.mdc-text-field--focused .mdc-text-field {
+    border-color: #bb86fc !important;
+  }
+
+  &:hover .mdc-text-field {
+    border-color: #5a5a8c !important;
+  }
+
+  .mdc-line-ripple::before,
+  .mdc-line-ripple::after {
+    border-bottom: none !important;
+  }
+
+  .mdc-text-field__input {
+    padding: 24px 16px 12px 16px !important;
+    font-size: 20px !important;
+    color: #e0e0e0 !important;
+  }
+
+
+  /* === ГЛАВНЫЙ ФИКС: CSS-переменные MDC === */
+  .mdc-text-field {
+    --mdc-filled-text-field-placeholder-color: #6a6a8a !important;
+    --mdc-outlined-text-field-placeholder-color: #6a6a8a !important;
+    --mat-form-field-placeholder-color: #6a6a8a !important;
+    --mat-form-field-placeholder-text-color: #6a6a8a !important;
+  }
+
+
+  /* Вендорные префиксы с максимальной специфичностью */
+  .mat-mdc-form-field.mat-form-field-appearance-fill .mdc-text-field__input::-webkit-input-placeholder {
+    color: #6a6a8a !important;
+    opacity: 0.7 !important;
+  }
+
+  .mat-mdc-form-field.mat-form-field-appearance-fill .mdc-text-field__input::-moz-placeholder {
+    color: #6a6a8a !important;
+    opacity: 0.7 !important;
+  }
+
+  .mat-mdc-form-field.mat-form-field-appearance-fill .mdc-text-field__input:-ms-input-placeholder {
+    color: #6a6a8a !important;
+    opacity: 0.7 !important;
+  }
+
+
+  /* Лейбл — наша CSS анимация вместо Material JS */
+  .mdc-floating-label {
+    top: 50% !important;
+    left: 16px !important;
+    transform: translateY(-50%) !important;
+    font-size: 20px !important;
+    color: #6a6a8a !important;
+    user-select: none;
+    /* Наша анимация с !important чтобы перебить Material */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    pointer-events: none;
+    z-index: 2;
+    will-change: transform;
+  }
+
+  /* Лейбл при фокусе/заполнении */
+  &.mdc-text-field--focused .mdc-floating-label,
+  .mdc-floating-label--float-above {
+    top: 0 !important;
+    transform: translateY(-50%) !important;
+    left: 16px !important;
+    font-size: 20px !important;
+    color: #bb86fc !important;
+    background-color: rgb(27 10 47 / 0.85);
+    padding: 0 8px;
+    font-weight: 500;
+  }
+}
+
+/* === ОТСТУПЫ ДЛЯ ОШИБОК === */
+.mdc-text-field-helper-line {
+  margin-top: 8px !important;
+  margin-bottom: 16px !important;
+  padding-left: 4px !important;
+}
+
+.mat-mdc-form-field-error {
+  font-size: 14px !important;
+  color: #cf6679 !important;
+  display: block;
+  margin-top: 4px !important;
+}
+
+/* === КНОПКИ === */
+.btn-primary {
+  background-color: #6026a1 !important;
+  color: #e0e0e0 !important;
+  border-radius: 12px !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  min-height: 56px !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 4px 12px rgba(28, 28, 121, 0.3) !important;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #4c1f80 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgb(69 20 136 / 0.5) !important;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-secondary {
+  border: 2px solid #4b168c !important;
+  color: #bb86fc !important;
+  border-radius: 12px !important;
+  font-size: 18px !important;
+  min-height: 56px !important;
+  padding: 0 24px !important;
+  transition: all 0.2s ease !important;
+  background: transparent !important;
+}
+
+.btn-secondary:hover {
+  background-color: rgba(28, 28, 121, 0.2) !important;
+  border-color: #bb86fc !important;
+  color: #e0e0e0 !important;
+  transform: translateY(-2px);
+}
+
+.link-button {
+  color: #bb86fc !important;
+  font-size: 18px !important;
+  font-weight: 500;
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+  text-decoration: none;
+}
+
+.link-button:hover {
+  color: #d4a5ff !important;
+  background-color: rgba(187, 134, 252, 0.1) !important;
+  transform: translateY(-1px);
+}
+
+/* === КАРТОЧКИ И УВЕДОМЛЕНИЯ === */
+.mdc-card {
+  background-color: #1c1c28 !important;
+  border: 1px solid #1b1b33;
+  border-radius: 16px !important;
+}
+
+/* === SNACKBAR === */
+/* === SNACKBAR === */
+
+/* Основной контейнер */
+.mat-mdc-snack-bar-container {
+  margin: 0 !important;
+}
+
+/* Поверхность snackbar — задаём цвет явно */
+.mat-mdc-snack-bar-container .mdc-snackbar__surface {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+  border-radius: 8px !important;
+}
+
+/* Для error */
+.snack-error .mdc-snackbar__surface {
+  background-color: #cf6679 !important;
+}
+
+.snack-error .mdc-snackbar__label {
+  color: #1a1a2e !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+
+/* Для success */
+.snack-success .mdc-snackbar__surface {
+  background-color: #94dc97 !important;
+}
+
+.snack-success .mdc-snackbar__label {
+  color: #1a1a2e !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+
+/* Для warning */
+.snack-warning .mdc-snackbar__surface {
+  background-color: #ffc107 !important;
+}
+
+.snack-warning .mdc-snackbar__label {
+  color: #1a1a2e !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+
+/* Кнопка действия */
+.mat-mdc-snack-bar-action {
+  color: #1a1a2e !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  border-radius: 4px !important;
+  padding: 4px 12px !important;
+  margin-left: 16px !important;
+  text-transform: none !important;
+}
+
+.mat-mdc-snack-bar-action:hover {
+  background-color: rgba(26, 26, 46, 0.1) !important;
+}
+/* === ПЕРЕБИВАЕМ mat-form-field-hide-placeholder === */
+
+/* По умолчанию скрываем плейсхолдер */
+.mat-form-field-hide-placeholder .mat-mdc-form-field-infix::placeholder,
+.mat-form-field-hide-placeholder input::placeholder {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* При фокусе ПОКАЗЫВАЕМ плейсхолдер даже с mat-form-field-hide-placeholder */
+.mat-form-field-hide-placeholder.mdc-text-field--focused .mat-mdc-form-field-infix::placeholder,
+.mat-form-field-hide-placeholder.mdc-text-field--focused input::placeholder,
+.mat-mdc-form-field.mat-form-field-appearance-fill.mdc-text-field--focused .mat-mdc-form-field-infix::placeholder {
+  opacity: 0.7 !important;
+  visibility: visible !important;
+  color: #6a6a8a !important;
+  -webkit-text-fill-color: #6a6a8a !important;
+  display: block !important;
+}
+
+/* Максимально специфичный селектор */
+/* === ВЫПАДАЮЩИЕ СПИСКИ (MAT-SELECT) === */
+
+/* Панель выпадающего списка */
+.mat-mdc-select-panel {
+  background-color: #1e0a33 !important;
+  border: 1px solid #3a2a5c !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Отдельные опции */
+.mat-mdc-option {
+  color: #e0e0e0 !important;
+  font-size: 18px !important;
+  min-height: 48px !important;
+  transition: background-color 0.2s ease;
+}
+
+/* При наведении */
+.mat-mdc-option:hover:not(.mdc-list-item--disabled) {
+  background-color: rgba(187, 134, 252, 0.15) !important;
+}
+
+/* Выбранная опция */
+.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background-color: rgba(96, 38, 161, 0.3) !important;
+  color: #bb86fc !important;
+  font-weight: 500;
+}
+
+/* Активная опция (фокус клавиатурой) */
+.mat-mdc-option.mdc-list-item--activated:not(.mdc-list-item--disabled) {
+  background-color: rgba(96, 38, 161, 0.4) !important;
+}
+
+/* Текст опции */
+.mat-mdc-option .mdc-list-item__primary-text {
+  color: #e0e0e0 !important;
+}
+
+/* Скроллбар внутри списка */
+.mat-mdc-select-panel::-webkit-scrollbar {
+  width: 8px;
+}
+.mat-mdc-select-panel::-webkit-scrollbar-track {
+  background: rgba(16, 6, 28, 0.4);
+}
+.mat-mdc-select-panel::-webkit-scrollbar-thumb {
+  background: #6026a1;
+  border-radius: 4px;
+}
+/* Кнопка действия в snackbar без фона */
+.mat-mdc-snack-bar-action {
+  color: inherit !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  border-radius: 4px !important;
+  padding: 4px 12px !important;
+  margin-left: 16px !important;
+  text-transform: none !important;
+}
+
+.mat-mdc-snack-bar-action:hover {
+  background-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Контейнер snackbar */
+.mat-mdc-snack-bar-container {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.mat-mdc-snack-bar-container .mdc-snackbar__surface {
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+.snack-warning {
+  background-color: #ffc107 !important;
+  color: #1a1a2e !important;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 8px !important;
+}
+
+.mat-mdc-snack-bar-action {
+  color: #1a1a2e !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+}

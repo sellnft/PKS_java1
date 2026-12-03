@@ -131,18 +131,23 @@ public class AnnouncementService {
         AnnouncementEntity announcement = announcementRepository.findById(id)
                 .orElseThrow(() -> new AnnouncementNotFoundException("Заявка с таким ID не найдена"));
 
-        if ((newStatus == AnnouncementStatus.DONE || newStatus == AnnouncementStatus.CANCELLED)
-                && (comment == null || comment.trim().isEmpty())) {
-            throw new IllegalArgumentException("Для статуса " + newStatus + " комментарий обязателен!");
+        if (newStatus != null) {
+            if ((newStatus == AnnouncementStatus.DONE || newStatus == AnnouncementStatus.CANCELLED)
+                    && (comment == null || comment.trim().isEmpty())) {
+                throw new IllegalArgumentException("Для статуса " + newStatus + " комментарий обязателен!");
+            }
+            announcement.setStatus(newStatus);
         }
 
         OffsetDateTime ofd = OffsetDateTime.now(AnnouncementService.zoneId);
-
-        announcement.setStatus(newStatus);
         announcement.setUpdatedAt(ofd);
 
         if (comment != null && !comment.trim().isEmpty()) {
-            announcement.setComment(comment.trim());
+            String oldComment = announcement.getComment();
+            String newComment = (oldComment == null || oldComment.isEmpty())
+                    ? comment.trim()
+                    : oldComment + "\n\n" + comment.trim();
+            announcement.setComment(newComment);
         }
 
         AnnouncementEntity saved = announcementRepository.save(announcement);

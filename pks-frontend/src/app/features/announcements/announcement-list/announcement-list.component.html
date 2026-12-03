@@ -1,0 +1,97 @@
+<div class="page">
+  <div class="toolbar-card">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Поиск</mat-label>
+      <input matInput
+             placeholder="Поиск по номеру или теме"
+             [(ngModel)]="search"
+             (ngModelChange)="applyFilter()">
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Статус</mat-label>
+      <mat-select [(ngModel)]="statusFilter" (ngModelChange)="applyFilter()">
+        @for (s of statuses; track s) {
+          <mat-option [value]="s">{{ getStatusLabel(s) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-stroked-button class="btn-secondary refresh-btn" (click)="load()">
+      <mat-icon>refresh</mat-icon> Обновить
+    </button>
+  </div>
+
+  <div class="table-card" [class.loading]="loading">
+    @if (filtered.length === 0 && !loading) {
+      <div class="empty">
+        <mat-icon>inbox</mat-icon>
+        <p>Заявок не найдено</p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="filtered" matSort (matSortChange)="onSortChange()">
+
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>№</th>
+          <td mat-cell *matCellDef="let row">#{{ row.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Тема</th>
+          <td mat-cell *matCellDef="let row" class="title-cell">{{ row.title }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Категория</th>
+          <td mat-cell *matCellDef="let row">{{ row.category }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Статус</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="status-badge" [ngClass]="'status-' + row.status.toLowerCase()">
+              {{ getStatusLabel(row.status) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Дата</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Действия</th>
+          <td mat-cell *matCellDef="let row" class="actions-cell">
+            @if (row.status === 'PENDING' && authService.isEmployee()) {
+              <button mat-icon-button color="primary" matTooltip="Взять в работу"
+                      (click)="takeInWork(row, $event)">
+                <mat-icon>handyman</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Отменить" class="danger-btn"
+                      (click)="cancelAnnouncement(row, $event)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            }
+            @if (row.status === 'IN_PROGRESS' && authService.isAdmin()) {
+              <button mat-icon-button matTooltip="Отменить" class="danger-btn"
+                      (click)="cancelAnnouncement(row, $event)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            }
+            <button mat-icon-button matTooltip="Открыть" (click)="openAnnouncement(row)">
+              <mat-icon>open_in_new</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"
+            (click)="openAnnouncement(row)" class="clickable-row"></tr>
+      </table>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+    }
+  </div>
+</div>

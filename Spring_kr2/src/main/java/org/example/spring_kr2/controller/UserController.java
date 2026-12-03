@@ -3,12 +3,17 @@ package org.example.spring_kr2.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.spring_kr2.dto.*;
+import org.example.spring_kr2.model.UserEntity;
+import org.example.spring_kr2.repository.UserRepository;
 import org.example.spring_kr2.service.UserService;
 import org.example.spring_kr2.security.RefreshTokenService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/users")
@@ -16,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final UserService userService;
     private final RefreshTokenService refreshTokenService;
+    private final UserRepository userRepository;
 
     @PostMapping("/register")
     public ResponseEntity<UserResponseRegisterDto> registerUser(@Valid @RequestBody UserRequestRegisterDto request) {
@@ -74,4 +80,24 @@ public class UserController {
         userService.changePassword(login, dto);
         return ResponseEntity.ok().build();
     }
+    @GetMapping("/me")
+    public ResponseEntity<UserMeResponse> getCurrentUser(Authentication authentication) {
+        String login = authentication.getName();
+
+        UserEntity user = userRepository.findByLogin(login)
+                .orElseThrow(() -> new RuntimeException("Пользователь не найден: " + login));
+
+        UserMeResponse response = new UserMeResponse(
+                user.getId(),
+                user.getLogin(),
+                user.getFio(),
+                user.getEmail(),
+                user.getRole(),
+                user.getIsActive(),
+                user.getPasswordUpdateDate()
+        );
+
+        return ResponseEntity.ok(response);
+    }
 }
+

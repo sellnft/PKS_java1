@@ -1,0 +1,66 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">
+      <mat-icon>support_agent</mat-icon>
+      <span>Help&Support</span>
+    </div>
+
+    <nav class="nav">
+      <a routerLink="/app/announcements" routerLinkActive="active" class="nav-item">
+        <mat-icon>assignment</mat-icon>
+        <span>Заявки</span>
+      </a>
+
+      <!-- Кнопка в сайдбаре -->
+      <button mat-raised-button class="btn-primary create-btn" (click)="openCreateDialog()">
+        <mat-icon>add</mat-icon> Новая заявка
+      </button>
+      <a routerLink="/app/dashboard" routerLinkActive="active" class="nav-item">
+        <mat-icon>bar_chart</mat-icon>
+        <span>Аналитика</span>
+      </a>
+      <a routerLink="/app/profile" routerLinkActive="active" class="nav-item">
+        <mat-icon>person</mat-icon>
+        <span>Профиль</span>
+      </a>
+
+      @if (isAdmin()) {
+        <a routerLink="/app/users" routerLinkActive="active" class="nav-item">
+          <mat-icon>groups</mat-icon>
+          <span>Пользователи</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="nav-item logout" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Выйти</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>Система поддержки</h1>
+      </div>
+      <div class="topbar-actions">
+        <!-- Кнопка в топбаре -->
+        <button mat-raised-button class="btn-primary" (click)="openCreateDialog()">
+          <mat-icon>add</mat-icon> Новая заявка
+        </button>
+
+        <!-- Блок пользователя -->
+        <div class="user-info-topbar" *ngIf="currentUser">
+          <div class="user-name-topbar">{{ userDisplayName }}</div>
+          <div class="user-role-topbar">{{ userRole }}</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <router-outlet />
+    </div>
+  </div>
+</div>
